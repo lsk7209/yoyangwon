@@ -10,7 +10,7 @@
 <meta name="naver-site-verification" content="ebfdbebfa09ecbb02d349faf5a7434e26e4dca8a" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Nursing Home CMS Profile · Ratings, Staffing & Inspections</title>
-<meta name="description" content="Nursing home CMS profile with ratings, staffing, local percentile, trend, enforcement timeline, flags, and source-dated methodology.">
+<meta name="description" content="Nursing home CMS profile with ratings, staffing, county standing, inspection findings, flags, and source-dated methodology.">
 <link rel="canonical" href="https://caregos.com/facility.html">
 <link rel="alternate" type="application/rss+xml" title="Caregos Blog RSS" href="rss.xml">
 <link rel="stylesheet" href="styles/nh-data.css">
@@ -97,7 +97,7 @@
     <div class="hdr-top">
       <div>
         <div class="eyebrow">Facility profile</div>
-        <h1 id="facName">Maplewood Health &amp; Rehabilitation</h1>
+        <h1 id="facName">Facility profile</h1>
         <div class="addr" id="facAddr"></div>
         <div class="tags" id="facTags"></div>
       </div>
@@ -107,7 +107,13 @@
 </div>
 
 <main id="main" class="wrap">
-  <div class="body-grid">
+  <noscript><p style="padding:24px 0;">This profile needs JavaScript. <a href="listings.html">Browse all facilities</a>.</p></noscript>
+  <div id="notFound" hidden style="padding:48px 0;">
+    <h2>We couldn’t find that facility</h2>
+    <p>This link does not match a facility in the current CMS data for Sangamon County.</p>
+    <a class="btn btn-primary" href="listings.html">Browse all facilities</a>
+  </div>
+  <div class="body-grid" id="profile">
     <!-- LEFT: primary data -->
     <div>
       <!-- abuse flag, surfaced calmly but clearly -->
@@ -119,7 +125,7 @@
       <!-- DERIVED SIGNALS -->
       <section class="block">
         <h2>Derived signals</h2>
-        <p class="blurb">Context CMS doesn’t show directly — how this facility ranks locally, where it’s heading, and how severe its record is. Each signal links to how it’s calculated.</p>
+        <p class="blurb">Context for reading the CMS record: how this facility stands in the county and how severe its findings are. Each signal explains how it’s calculated.</p>
         <div class="signal-grid" id="facSignals"></div>
       </section>
 
@@ -128,7 +134,7 @@
         <h2>Five-star breakdown</h2>
         <p class="blurb">The overall rating is built from three domains. CMS weights health inspections most heavily.</p>
         <div class="domain-grid" id="facDomains"></div>
-        <div class="source" style="margin-top:14px;"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS Care Compare · Provider Information</b> · processing date <b class="cms-date">2026-05-01</b></div>
+        <div class="source" style="margin-top:14px;"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS Care Compare · Provider Information</b> · processing date <b class="cms-date">2026-08-01</b></div>
       </section>
 
       <!-- VIOLATION TIMELINE -->
@@ -137,7 +143,7 @@
         <p class="blurb">Health-inspection and complaint findings in reverse-chronological order. Each entry is a factual record from CMS; severity is CMS’s own classification.</p>
         <div class="tl" id="tl"></div>
         <div class="between" style="margin-top:16px;">
-          <div class="source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS Health Deficiencies dataset</b> · processing date <b class="cms-date">2026-05-01</b></div>
+          <div class="source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS Health Deficiencies dataset</b> · processing date <b class="cms-date">2026-08-01</b></div>
           <a class="caption" href="corrections.html">Believe a record is wrong? Report a correction →</a>
         </div>
       </section>
@@ -146,7 +152,7 @@
       <div class="card" style="padding:22px 24px; display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; background:var(--surface-2);">
         <div>
           <h3 style="margin-bottom:4px;" id="facCompareName">See how this facility compares nearby</h3>
-          <p class="caption" style="margin:0;">Line it up against the top-rated facilities within 5 miles.</p>
+          <p class="caption" style="margin:0;">Line it up against the top-rated facilities in the county.</p>
         </div>
         <a class="btn btn-primary" id="facCompareLink" href="compare.html">Compare nearby facilities →</a>
       </div>
@@ -158,10 +164,10 @@
         <div class="card">
           <h4>County context</h4>
           <table class="data" style="font-size:.85rem;">
-            <tr><td style="padding:7px 0;border:0;">County median rating</td><td class="num" id="facCountyMedian" style="padding:7px 0;border:0;"><b>0.0★</b></td></tr>
-            <tr><td style="padding:7px 0;border:0;">Median RN hours/day</td><td class="num" id="facCountyRn" style="padding:7px 0;border:0;"><b>0.00</b></td></tr>
-            <tr><td style="padding:7px 0;border:0;">This facility, RN hours</td><td class="num" id="facRailRn" style="padding:7px 0;border:0;"><b>0.52</b></td></tr>
-            <tr><td style="padding:7px 0;border:0;">Facilities in county</td><td class="num" style="padding:7px 0;border:0;"><b id="facCountyCount">0</b></td></tr>
+            <tr><td style="padding:7px 0;border:0;">County median rating</td><td class="num" id="facCountyMedian" style="padding:7px 0;border:0;"><b>—</b></td></tr>
+            <tr><td style="padding:7px 0;border:0;">Median RN hours/day</td><td class="num" id="facCountyRn" style="padding:7px 0;border:0;"><b>—</b></td></tr>
+            <tr><td style="padding:7px 0;border:0;">This facility, RN hours</td><td class="num" id="facRailRn" style="padding:7px 0;border:0;"><b>—</b></td></tr>
+            <tr><td style="padding:7px 0;border:0;">Facilities in county</td><td class="num" style="padding:7px 0;border:0;"><b id="facCountyCount">—</b></td></tr>
           </table>
           <a class="btn btn-ghost btn-sm" href="listings.html" style="margin-top:12px;width:100%;justify-content:center;">All Sangamon County facilities</a>
         </div>
@@ -170,7 +176,7 @@
           <h4>Data provenance</h4>
           <div class="stamp-row source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/></svg> Ratings: <b>CMS Care Compare</b></div>
           <div class="stamp-row source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/></svg> Staffing: <b>Payroll-Based Journal</b></div>
-          <div class="stamp-row source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/></svg> Processing date: <b class="cms-date">2026-05-01</b></div>
+          <div class="stamp-row source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/></svg> Processing date: <b class="cms-date">2026-08-01</b></div>
           <a class="caption" href="methodology.html" style="display:inline-block;margin-top:10px;">Full methodology &amp; cadence →</a>
         </div>
 
@@ -190,11 +196,11 @@
         <a href="/blog/">Guides</a>
     <a href="methodology.html">Methodology</a><a href="methodology.html#sources">Sources &amp; cadence</a><a href="corrections.html">Corrections</a></div>
       <div class="stack" style="gap:8px;"><div class="foothead">About</div>
-        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="methodology.html#team">Editorial team</a><a href="methodology.html#contact">Contact</a></div>
+        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="methodology.html#team">Editorial team</a><a href="contact.html">Contact</a></div>
     </div>
   </div>
   <hr style="border:0; border-top:1px solid #2c4d56; margin:28px 0 16px;">
-  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · CMS processing date: 2026-05-01 · <a href="corrections.html">Report a correction</a></p>
+  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · CMS processing date: <span class="cms-date">2026-08-01</span> · <a href="corrections.html">Report a correction</a></p>
 </div></footer>
 
 <script src="styles/data.js"></script>
@@ -205,7 +211,17 @@
   const sevCls = { info:'sev-info', low:'sev-low', mid:'sev-mid', high:'sev-high' };
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
-  const f = (window.FACILITIES.find(x=>x.id===id)) || window.FACILITIES[0];
+  const f = window.FACILITIES.find(x=>x.id===id);
+  if(!f){
+    if(!id){ location.replace('listings.html'); return; }
+    document.getElementById('profile').hidden = true;
+    document.getElementById('facOverall').hidden = true;
+    document.getElementById('facName').textContent = 'Facility not found';
+    document.getElementById('notFound').hidden = false;
+    document.title = 'Facility not found · Caregos';
+    return;
+  }
+  const hrs = v => Number.isFinite(v) ? v.toFixed(2) : 'Not reported';
   const defs = (window.DEFS && window.DEFS[f.id]) ? window.DEFS[f.id].slice() : [];
   defs.sort((a,b)=> a.date < b.date ? 1 : -1);
   const ccn = f.ccn || 'unavailable';
@@ -226,8 +242,8 @@
   document.getElementById('facName').textContent = f.name;
   document.getElementById('facAddr').textContent = `${f.address} · CMS #${ccn}`;
   document.getElementById('facTags').innerHTML = [
-    f.ownership, `${f.beds} certified beds`, `${f.occupancy}% occupied`, 'Medicare & Medicaid'
-  ].map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+    f.ownership, `${f.beds} certified beds`, Number.isFinite(f.occupancy) ? `${f.occupancy}% occupied` : null, 'Medicare & Medicaid'
+  ].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
 
   const pips = Array.from({length:5},(_,i)=>`<span class="pip${i<f.overall?' on':''}"></span>`).join('');
   document.getElementById('facOverall').innerHTML = `
@@ -243,15 +259,16 @@
   if(f.abuse) af.style.display = '';
 
   // ---- derived signals ----
-  const pctTop = 100 - f.pctile;
-  const medianRank = f.pctile >= 50 ? 'above' : 'below';
-  const first = f.trend[0], last = f.trend[f.trend.length-1];
-  const dir = last < first ? 'down' : last > first ? 'up' : 'flat';
-  const dirLab = dir==='down' ? 'Declining' : dir==='up' ? 'Improving' : 'Stable';
+  const total = FACILITIES.length;
+  const higher = FACILITIES.filter(x=>x.overall > f.overall).length;
+  const tied = FACILITIES.filter(x=>x.overall === f.overall).length - 1;
+  const atOrBelow = Math.round(((total - higher) / total) * 100);
+  const standing = higher === 0 ? 'Highest rating' : `${higher} of ${total} rated higher`;
+  const tieNote = tied > 0 ? ` ${tied} other ${tied === 1 ? 'facility has' : 'facilities have'} the same rating.` : '';
   const sevState = f.sevHigh >= 3 ? ['sev-high','High'] : f.sevHigh >= 1 ? ['sev-mid','Elevated'] : ['sev-info','Low'];
   const harmLine = f.sevHigh > 0
-    ? `<b style="color:var(--clay-dark)">${f.sevHigh} reached actual harm or immediate jeopardy</b> across the last three surveys.`
-    : `No actual-harm or immediate-jeopardy findings in the last three surveys.`;
+    ? `<b style="color:var(--clay-dark)">${f.sevHigh} reached actual harm or immediate jeopardy</b> in CMS’s current release (last three inspection cycles).`
+    : `No actual-harm or immediate-jeopardy findings in CMS’s current release (last three inspection cycles).`;
   let statusFlags = '';
   if(f.sff) statusFlags += `<span class="flag" style="align-self:flex-start;">⚠ Special Focus Facility</span>`;
   if(f.abuse) statusFlags += `<span class="flag" style="align-self:flex-start;">⚠ Abuse icon flagged</span>`;
@@ -260,27 +277,20 @@
 
   document.getElementById('facSignals').innerHTML = `
     <div class="card sigcard">
-      <div class="top"><span class="lab">Local standing</span></div>
-      <div class="pctile" data-p="${f.pctile}">
+      <div class="top"><span class="lab">County standing</span></div>
+      <div class="pctile" data-p="${atOrBelow}">
         <div class="track"><div class="fill"></div></div>
-        <div class="label"><span>Sangamon County</span><b>Top ${pctTop}%</b></div>
+        <div class="label"><span>Sangamon County</span><b>${standing}</b></div>
       </div>
-      <div class="caption">Ranks ${medianRank} the county median of nursing homes on overall rating.</div>
-      <details class="method"><summary>How is this calculated?</summary><p>Overall star rating ranked against all ${FACILITIES.length} CMS-certified nursing homes in the same county. "Top ${pctTop}%" means ${f.pctile}% of county facilities score at or below this one.</p></details>
-    </div>
-    <div class="card sigcard">
-      <div class="top"><span class="lab">18-month trend</span>
-        <span class="trend ${dir}" data-dir="${dir}"><span class="arr"></span>${dirLab}</span></div>
-      <div class="spark" data-points="${f.trend.join(',')}" data-w="150" data-h="42"></div>
-      <div class="caption">${esc(f.trendNote)}.</div>
-      <details class="method"><summary>How is this calculated?</summary><p>Plots the official overall star rating for each of the last six published quarters. A visual summary of CMS history — not a separate Caregos score.</p></details>
+      <div class="caption">Based on the CMS overall star rating.${tieNote}</div>
+      <details class="method"><summary>How is this calculated?</summary><p>Counts how many of the ${total} CMS-certified nursing homes in the county have a higher overall star rating. The bar shows the share rated the same or lower.</p></details>
     </div>
     <div class="card sigcard">
       <div class="top"><span class="lab">Deficiency severity</span>
         <span class="sev ${sevState[0]}"><span class="dot"></span>${sevState[1]}</span></div>
       <div class="big">${f.deficiencies} <span style="font-size:1rem;color:var(--text-2);font-family:var(--sans)">deficiencies</span></div>
       <div class="caption">${harmLine}</div>
-      <details class="method"><summary>How is this scored?</summary><p>Weighted by CMS scope-and-severity grid (A–L). Actual-harm (G+) and immediate-jeopardy (J–L) findings carry the most weight.</p></details>
+      <details class="method"><summary>How is this labeled?</summary><p>Counts findings at actual harm or immediate jeopardy (CMS grid G–L): three or more is “High”, one or two “Elevated”, none “Low”.</p></details>
     </div>
     <div class="card sigcard">
       <div class="top"><span class="lab">Status flags</span></div>
@@ -292,23 +302,24 @@
   const dom = (lab,val,cap)=>`<div class="card domcard"><div class="lab">${lab}</div><div class="v"><span class="n">${val}</span><span class="rating" data-r="${val}" data-val="off"></span></div><div class="caption">${cap}</div></div>`;
   document.getElementById('facDomains').innerHTML =
     dom('Health inspection', f.health, 'From on-site surveys &amp; complaint investigations.') +
-    dom('Staffing', f.staffing, `${f.rnHrs.toFixed(2)} RN hrs &amp; ${f.totalHrs.toFixed(2)} total nurse hrs / resident / day.`) +
+    dom('Staffing', f.staffing, Number.isFinite(f.rnHrs) ? `${hrs(f.rnHrs)} RN hrs &amp; ${hrs(f.totalHrs)} total nurse hrs / resident / day.` : 'CMS does not report staffing hours for this facility.') +
     dom('Quality measures', f.qm, '15 long- &amp; short-stay clinical outcomes.');
 
   // ---- compare CTA + rail ----
   const firstName = f.name.split(' ')[0];
   document.getElementById('facCompareName').textContent = `See how ${firstName} compares nearby`;
   document.getElementById('facCompareLink').href = `compare.html?id=${encodeURIComponent(f.id)}`;
-  const rnCls = f.rnHrs < 0.68 ? 'color:var(--clay-dark)' : 'color:var(--rate-5)';
-  document.getElementById('facRailRn').style.cssText = `padding:7px 0;border:0;${rnCls}`;
-  document.getElementById('facRailRn').innerHTML = `<b>${f.rnHrs.toFixed(2)}</b>`;
+  const railRn = document.getElementById('facRailRn');
+  const medianRn = median(FACILITIES.map(item=>item.rnHrs));
+  railRn.style.cssText = 'padding:7px 0;border:0;' + (!Number.isFinite(f.rnHrs) ? '' : f.rnHrs < medianRn ? 'color:var(--clay-dark)' : 'color:var(--rate-5)');
+  railRn.innerHTML = `<b>${hrs(f.rnHrs)}</b>`;
 
   // ---- timeline ----
   const tl = document.getElementById('tl');
-  tl.innerHTML = defs.length ? defs.map(d=>{
+  const findingHTML = d=>{
     const dstr = new Date(d.date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
     return `<div class="tl-item">
-      <div class="when"><div class="d">${dstr}</div><div class="s">${d.survey}</div></div>
+      <div class="when"><div class="d">${dstr}</div><div class="s">${esc(d.survey)}</div></div>
       <div>
         <div class="row2" style="margin-bottom:2px;">
           <span class="ftag">${esc(d.ftag)}</span>
@@ -319,7 +330,17 @@
         <div class="source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS</b> · recorded <b>${esc(d.date)}</b></div>
       </div>
     </div>`;
-  }).join('') : `<div class="card" style="padding:24px;color:var(--text-2);">No health-inspection or complaint findings recorded in the most recent surveys.</div>`;
+  };
+  const PAGE = 10;
+  const showFindings = all => {
+    tl.innerHTML = defs.length
+      ? (all ? defs : defs.slice(0, PAGE)).map(findingHTML).join('')
+        + (!all && defs.length > PAGE ? `<button type="button" class="btn btn-ghost btn-sm" id="tlMore">Show all ${defs.length} findings</button>` : '')
+      : `<div class="card" style="padding:24px;color:var(--text-2);">No health-inspection or complaint findings recorded in the most recent surveys.</div>`;
+    const more = document.getElementById('tlMore');
+    if(more) more.onclick = ()=> showFindings(true);
+  };
+  showFindings(false);
 
   // ---- dynamic JSON-LD (GEO) ----
   const ld = {

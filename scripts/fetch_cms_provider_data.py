@@ -63,6 +63,17 @@ def to_int(value, default: int = 0) -> int:
     return int(round(to_float(value, float(default))))
 
 
+def optional_number(value, digits: int = 0):
+    """Return None when CMS leaves a measure blank, so it is never shown as zero."""
+    if value in (None, ""):
+        return None
+    try:
+        number = float(str(value).replace(",", ""))
+    except ValueError:
+        return None
+    return round(number, digits) if digits else int(round(number))
+
+
 def slugify(value: str) -> str:
     text = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return text or "facility"
@@ -90,7 +101,7 @@ def haversine(lat: float, lon: float, origin: tuple[float, float] = SPRINGFIELD_
 
 def severity_bucket(code: str) -> tuple[str, str, str]:
     code = (code or "").upper()
-    scope = {"D": "Isolated", "G": "Isolated", "J": "Isolated", "E": "Pattern", "H": "Pattern", "K": "Pattern", "F": "Widespread", "I": "Widespread", "L": "Widespread"}.get(code, "Isolated")
+    scope = {"A": "Isolated", "D": "Isolated", "G": "Isolated", "J": "Isolated", "B": "Pattern", "E": "Pattern", "H": "Pattern", "K": "Pattern", "C": "Widespread", "F": "Widespread", "I": "Widespread", "L": "Widespread"}.get(code, "Isolated")
     if code in {"G", "H", "I"}:
         return scope, "high", "Actual harm"
     if code in {"J", "K", "L"}:
@@ -104,6 +115,7 @@ def deficiency_to_public(row: dict) -> dict:
     tag = str(row.get("deficiency_tag_number") or "").lstrip("0")
     code = row.get("scope_severity_code", "")
     scope, sev, harm = severity_bucket(code)
+    survey = "Complaint investigation" if row.get("complaint_deficiency") == "Y" else row.get("survey_type", "Health")
     return {
         "date": row.get("survey_date", ""),
         "ftag": f"{row.get('deficiency_prefix', 'F')}-{tag or '000'}",
@@ -111,15 +123,16 @@ def deficiency_to_public(row: dict) -> dict:
         "sev": sev,
         "harm": harm,
         "text": row.get("deficiency_description", ""),
-        "survey": row.get("survey_type", "Health"),
+        "survey": survey,
+        "category": row.get("deficiency_category", ""),
     }
 
 
-def normalize_provider(row: dict, percentile_by_ccn: dict[str, int], defs: list[dict]) -> dict:
+def normalize_provider(row: dict, defs: list[dict]) -> dict:
     ccn = row.get("cms_certification_number_ccn", "")
     beds = to_int(row.get("number_of_certified_beds"))
     residents = to_float(row.get("average_number_of_residents_per_day"))
-    occupancy = round((residents / beds) * 100) if beds else 0
+    occupancy = round((residents / beds) * 100) if beds and residents else None
     lat = to_float(row.get("latitude"))
     lon = to_float(row.get("longitude"))
     name = title_case_name(row.get("provider_name", ""))
@@ -138,12 +151,9 @@ def normalize_provider(row: dict, percentile_by_ccn: dict[str, int], defs: list[
         "health": to_int(row.get("health_inspection_rating"), 0),
         "staffing": to_int(row.get("staffing_rating"), 0),
         "qm": to_int(row.get("qm_rating"), 0),
-        "pctile": percentile_by_ccn.get(ccn, 0),
-        "trend": [to_int(row.get("overall_rating"), 0)],
-        "trendNote": "CMS current release",
-        "rnHrs": round(to_float(row.get("reported_rn_staffing_hours_per_resident_per_day")), 2),
-        "totalHrs": round(to_float(row.get("reported_total_nurse_staffing_hours_per_resident_per_day")), 2),
-        "turnover": round(to_float(row.get("total_nursing_staff_turnover"))),
+        "rnHrs": optional_number(row.get("reported_rn_staffing_hours_per_resident_per_day"), 2),
+        "totalHrs": optional_number(row.get("reported_total_nurse_staffing_hours_per_resident_per_day"), 2),
+        "turnover": optional_number(row.get("total_nursing_staff_turnover")),
         "deficiencies": len(defs),
         "sevHigh": len([item for item in defs if item.get("sev") == "high"]),
         "fines": to_int(row.get("total_amount_of_fines_in_dollars")),
@@ -154,14 +164,36 @@ def normalize_provider(row: dict, percentile_by_ccn: dict[str, int], defs: list[
     }
 
 
-def percentile_map(rows: list[dict]) -> dict[str, int]:
-    valid = [(row.get("cms_certification_number_ccn", ""), to_float(row.get("overall_rating"))) for row in rows]
-    valid = [(ccn, rating) for ccn, rating in valid if ccn and rating]
-    result = {}
-    for ccn, rating in valid:
-        below_or_equal = len([1 for _, value in valid if value <= rating])
-        result[ccn] = round((below_or_equal / len(valid)) * 100)
-    return result
+def build_public_data(providers: list[dict], raw_defs_by_ccn: dict[str, list[dict]]) -> tuple[list[dict], dict[str, list[dict]]]:
+    # Keep every finding CMS returns: counts on the site are derived from this list.
+    defs_by_ccn = {
+        ccn: [deficiency_to_public(item) for item in sorted(rows, key=lambda item: item.get("survey_date", ""), reverse=True)]
+        for ccn, rows in raw_defs_by_ccn.items()
+    }
+    facilities = [
+        normalize_provider(row, defs_by_ccn.get(row.get("cms_certification_number_ccn", ""), []))
+        for row in providers
+    ]
+    facilities.sort(key=lambda item: (item["city"], item["name"]))
+    public_defs = {facility["id"]: defs_by_ccn.get(facility["ccn"], []) for facility in facilities}
+    return facilities, public_defs
+
+
+def build_metadata(providers: list[dict], facilities: list[dict], state: str, county: str) -> dict:
+    return {
+        "source": "CMS Provider Data Catalog",
+        "providerDataset": PROVIDER_DATASET,
+        "deficiencyDataset": DEFICIENCY_DATASET,
+        "state": state,
+        "county": county,
+        "facilityCount": len(facilities),
+        "processingDates": sorted({row.get("processing_date", "") for row in providers if row.get("processing_date")}),
+    }
+
+
+def write_public_outputs(out: Path, raw_dir: Path, metadata: dict, facilities: list[dict], public_defs: dict) -> None:
+    (raw_dir / "public_facilities_sangamon_il.json").write_text(json.dumps({"metadata": metadata, "facilities": facilities, "defs": public_defs}, ensure_ascii=True, indent=2), encoding="utf-8")
+    write_data_js(out, metadata, facilities, public_defs)
 
 
 def js_assign(name: str, value) -> str:
@@ -219,46 +251,39 @@ def main() -> None:
     parser.add_argument("--county", default="Sangamon")
     parser.add_argument("--out", default=str(ROOT / "styles" / "data.js"))
     parser.add_argument("--raw-dir", default=str(ROOT / "content" / "cms"))
+    parser.add_argument("--from-cache", action="store_true", help="Rebuild public data from the cached raw CMS files without network access.")
     args = parser.parse_args()
 
     raw_dir = Path(args.raw_dir)
     raw_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.from_cache:
+        providers = json.loads((raw_dir / "provider_info_sangamon_il.json").read_text(encoding="utf-8"))
+        raw_defs_by_ccn = json.loads((raw_dir / "health_deficiencies_sangamon_il.json").read_text(encoding="utf-8"))
+        facilities, public_defs = build_public_data(providers, raw_defs_by_ccn)
+        metadata = build_metadata(providers, facilities, args.state, args.county)
+        write_public_outputs(Path(args.out), raw_dir, metadata, facilities, public_defs)
+        print(json.dumps({"status": "rebuilt", "facilities": len(facilities), "out": args.out, "source": metadata}, indent=2))
+        return
 
     try:
         providers = fetch_all(PROVIDER_DATASET, [("state", args.state), ("countyparish", args.county)])
         if not providers:
             raise SystemExit(f"No CMS provider rows found for {args.county}, {args.state}.")
 
-        percentile_by_ccn = percentile_map(providers)
-        defs_by_ccn: dict[str, list[dict]] = {}
         raw_defs_by_ccn: dict[str, list[dict]] = {}
         for row in providers:
             ccn = row.get("cms_certification_number_ccn", "")
             raw_defs = fetch_all(DEFICIENCY_DATASET, [("cms_certification_number_ccn", ccn)], page_size=500)
             raw_defs.sort(key=lambda item: item.get("survey_date", ""), reverse=True)
             raw_defs_by_ccn[ccn] = raw_defs
-            defs_by_ccn[ccn] = [deficiency_to_public(item) for item in raw_defs[:10]]
 
-        facilities = [
-            normalize_provider(row, percentile_by_ccn, defs_by_ccn.get(row.get("cms_certification_number_ccn", ""), []))
-            for row in providers
-        ]
-        facilities.sort(key=lambda item: (item["city"], item["name"]))
-        public_defs = {facility["id"]: defs_by_ccn.get(facility["ccn"], []) for facility in facilities}
-        metadata = {
-            "source": "CMS Provider Data Catalog",
-            "providerDataset": PROVIDER_DATASET,
-            "deficiencyDataset": DEFICIENCY_DATASET,
-            "state": args.state,
-            "county": args.county,
-            "facilityCount": len(facilities),
-            "processingDates": sorted({row.get("processing_date", "") for row in providers if row.get("processing_date")}),
-        }
+        facilities, public_defs = build_public_data(providers, raw_defs_by_ccn)
+        metadata = build_metadata(providers, facilities, args.state, args.county)
 
         (raw_dir / "provider_info_sangamon_il.json").write_text(json.dumps(providers, ensure_ascii=True, indent=2), encoding="utf-8")
         (raw_dir / "health_deficiencies_sangamon_il.json").write_text(json.dumps(raw_defs_by_ccn, ensure_ascii=True, indent=2), encoding="utf-8")
-        (raw_dir / "public_facilities_sangamon_il.json").write_text(json.dumps({"metadata": metadata, "facilities": facilities, "defs": public_defs}, ensure_ascii=True, indent=2), encoding="utf-8")
-        write_data_js(Path(args.out), metadata, facilities, public_defs)
+        write_public_outputs(Path(args.out), raw_dir, metadata, facilities, public_defs)
         print(json.dumps({"status": "ok", "facilities": len(facilities), "out": args.out, "source": metadata}, indent=2))
     except Exception as error:
         if use_cached_public_data(raw_dir, Path(args.out), error):

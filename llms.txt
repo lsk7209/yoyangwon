@@ -1,6 +1,6 @@
 # Caregos
 
-Caregos is an independent public-data utility for comparing US nursing homes with CMS ratings, staffing, inspection, and enforcement data.
+Caregos is an independent public-data utility for comparing nursing homes in Sangamon County, Illinois with CMS ratings, staffing, inspection, and enforcement data.
 
 Important pages:
 

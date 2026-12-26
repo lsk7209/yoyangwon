@@ -101,7 +101,7 @@
     <div class="legend">
       <span><span class="sw" style="background:var(--teal-tint)"></span>Best in this comparison</span>
       <span><span class="sw" style="background:#faf1ec"></span>Weakest in this comparison</span>
-      <span class="source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS Care Compare</b> · processing date <b class="cms-date">2026-05-01</b></span>
+      <span class="source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS Care Compare</b> · processing date <b class="cms-date">2026-08-01</b></span>
     </div>
   </div>
 
@@ -113,7 +113,8 @@
       <div id="cmpMobile"></div>
 
       <details class="method" style="margin-top:18px;">
-        <summary>How are “Local percentile” and “Trend” derived?</summary>
+        <summary>How is “rated higher” counted?</summary>
+        <p>The number of nursing homes in Sangamon County with a higher CMS overall star rating. Staffing shown as “Not reported” was left blank by CMS and is not ranked.</p>
         <p><b>Local percentile</b> ranks a facility’s overall rating against all CMS-certified nursing homes in the same county. A higher percentile means the facility scores better than that share of nearby peers.</p>
         <p><b>Trend</b> plots the overall star rating across the last six published quarters. It is a visual summary of the official rating history — not a separate score. See the <a href="methodology.html">methodology page</a> for the full formula and update cadence.</p>
       </details>
@@ -123,7 +124,7 @@
     <aside class="side stack" style="gap:20px;">
       <div class="card" style="padding:18px;">
         <h2 style="font-size:1.1rem;margin-bottom:10px;">Reading this comparison</h2>
-        <p class="caption" style="margin:0 0 10px;">Star ratings run 1–5. For staffing hours and percentile, higher is better. For deficiencies, fines, and turnover, lower is better — the tool accounts for direction automatically.</p>
+        <p class="caption" style="margin:0 0 10px;">Star ratings run 1–5. For star ratings and staffing hours, higher is better. For facilities rated higher, deficiencies, fines, and turnover, lower is better — the tool accounts for direction automatically.</p>
         <a class="btn btn-ghost btn-sm" href="methodology.html">Read the methodology</a>
       </div>
 
@@ -142,11 +143,11 @@
         <a href="/blog/">Guides</a>
     <a href="methodology.html">Methodology</a><a href="methodology.html#sources">Sources &amp; cadence</a><a href="corrections.html">Corrections</a></div>
       <div class="stack" style="gap:8px;"><div class="foothead">About</div>
-        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="methodology.html#team">Editorial team</a><a href="methodology.html#contact">Contact</a></div>
+        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="methodology.html#team">Editorial team</a><a href="contact.html">Contact</a></div>
     </div>
   </div>
   <hr style="border:0; border-top:1px solid #2c4d56; margin:28px 0 16px;">
-  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · CMS processing date: 2026-05-01 · <a href="corrections.html">Report a correction</a></p>
+  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · CMS processing date: <span class="cms-date">2026-08-01</span> · <a href="corrections.html">Report a correction</a></p>
 </div></footer>
 
 <script src="styles/data.js"></script>
@@ -158,6 +159,7 @@
   const defaultIds = FACILITIES.slice().sort((a,b)=> b.overall - a.overall || a.distance - b.distance).slice(0,3).map(f=>f.id);
   let selected = defaultIds.slice();
   const sourceDate = DATA_SOURCE?.processingDates?.[0] || 'source date unavailable';
+  FACILITIES.forEach(f => { f.higher = FACILITIES.filter(x => x.overall > f.overall).length; });
   document.querySelectorAll('.cms-date').forEach(el => { el.textContent = sourceDate; });
   // 1) compare tray from listings takes priority
   let tray = [];
@@ -177,34 +179,31 @@
     { key:'health',   lab:'Health inspection', sub:'5-star domain', dir:1, render:f=>starCell(f.health) },
     { key:'staffing', lab:'Staffing', sub:'5-star domain', dir:1, render:f=>starCell(f.staffing) },
     { key:'qm',       lab:'Quality measures', sub:'5-star domain', dir:1, render:f=>starCell(f.qm) },
-    { key:'rnHrs',    lab:'RN hours / resident / day', sub:'Reported PBJ', dir:1, render:f=>numCell(f.rnHrs.toFixed(2),' hrs') },
-    { key:'totalHrs', lab:'Total nurse staffing', sub:'Hours / resident / day', dir:1, render:f=>numCell(f.totalHrs.toFixed(2),' hrs') },
-    { key:'turnover', lab:'Total nurse turnover', sub:'Annual', dir:-1, render:f=>numCell(f.turnover,'%') },
-    { key:'pctile',   lab:'Local percentile', sub:'vs. county peers', dir:1, render:f=>numCell('Top '+(100-f.pctile)+'%','') },
-    { key:'deficiencies', lab:'Recent deficiencies', sub:'Last 3 surveys', dir:-1, render:f=>numCell(f.deficiencies,'') },
+    { key:'rnHrs',    lab:'RN hours / resident / day', sub:'Reported PBJ', dir:1, render:f=>hoursCell(f.rnHrs) },
+    { key:'totalHrs', lab:'Total nurse staffing', sub:'Hours / resident / day', dir:1, render:f=>hoursCell(f.totalHrs) },
+    { key:'turnover', lab:'Total nurse turnover', sub:'Annual', dir:-1, render:f=>Number.isFinite(f.turnover) ? numCell(f.turnover,'%') : numCell('Not reported','') },
+    { key:'higher',   lab:'County facilities rated higher', sub:'Overall stars', dir:-1, render:f=>numCell(f.higher,` of ${FACILITIES.length}`) },
+    { key:'deficiencies', lab:'Recent deficiencies', sub:'Last 3 inspection cycles', dir:-1, render:f=>numCell(f.deficiencies,'') },
     { key:'sevHigh',  lab:'Actual-harm or worse', sub:'Severe deficiencies', dir:-1, render:f=>numCell(f.sevHigh,'') },
     { key:'fines',    lab:'Federal fines', sub:'Trailing 3 yrs', dir:-1, render:f=>numCell('$'+f.fines.toLocaleString(),'') },
     { key:'flags',    lab:'Status flags', sub:'SFF · abuse', dir:0, render:f=>flagCell(f) },
-    { key:'trend',    lab:'Rating trend', sub:'Last 6 quarters', dir:0, render:f=>trendCell(f) },
     { key:'ownership',lab:'Ownership', sub:'Provider type', dir:0, render:f=>`<div class="cellval" style="font-weight:600">${esc(f.ownership)}</div><div class="cellsub">${f.beds} beds · ${f.occupancy}% occupied</div>` }
   ];
 
   function starCell(v){
     return `<div class="cellval"><span class="rating" data-r="${v}" data-val="off"></span><span style="font-variant-numeric:tabular-nums">${v}.0</span></div>`;
   }
+  function hoursCell(v){ return Number.isFinite(v) ? numCell(v.toFixed(2),' hrs') : numCell('Not reported',''); }
   function numCell(v,suffix){ return `<div class="cellval">${v}${suffix}</div>`; }
   function flagCell(f){
     if(f.sff) return `<span class="flag">⚠ Special Focus Facility</span>`;
     if(f.abuse) return `<span class="flag">⚠ Abuse icon flagged</span>`;
     return `<div class="cellsub" style="color:var(--rate-5);font-weight:600">No active flags</div>`;
   }
-  function trendCell(f){
-    return `<div class="cellval"><span class="spark" data-points="${f.trend.join(',')}" data-w="72" data-h="22"></span></div><div class="cellsub">${esc(f.trendNote)}</div>`;
-  }
-
   function bestWorst(row){
     if(row.dir===0) return {};
-    const vals = selected.map(id => byId(id)[row.key]);
+    const vals = selected.map(id => byId(id)[row.key]).filter(Number.isFinite);
+    if(vals.length < 2) return { allSame:true };
     const best = row.dir>0 ? Math.max(...vals) : Math.min(...vals);
     const worst = row.dir>0 ? Math.min(...vals) : Math.max(...vals);
     return { best, worst, allSame: best===worst };
@@ -222,8 +221,8 @@
         <div class="nm">${esc(f.name)}</div>
         <div class="ct">${esc(f.city)} · ${esc(f.ownership)}</div>
         <div class="ctl">
-          <select data-i="${i}" name="compare-facility-${i}" class="swap" style="flex:1;padding:6px;border:1px solid var(--line-2);border-radius:4px;font-family:var(--sans);font-size:.8rem;background:var(--surface)">${optionsFor(id)}</select>
-          <button class="iconbtn rm" data-i="${i}" title="Remove">✕</button>
+          <select data-i="${i}" name="compare-facility-${i}" aria-label="Facility in column ${i+1}" class="swap" style="flex:1;padding:6px;border:1px solid var(--line-2);border-radius:4px;font-family:var(--sans);font-size:.8rem;background:var(--surface)">${optionsFor(id)}</select>
+          <button class="iconbtn rm" data-i="${i}" title="Remove" aria-label="Remove ${esc(f.name)}">✕</button>
         </div>
       </div></th>`;
     });
@@ -232,7 +231,7 @@
       head += `<th scope="col" class="addcol"><div class="addbox">
         <div class="caption" style="margin-bottom:2px;">Add a facility</div>
         <div style="font-family:var(--serif);color:var(--ink);font-size:1rem;">Compare a third</div>
-        <select id="addsel" name="add-facility"><option value="">Choose a facility…</option>${avail.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} — ${esc(f.city)}</option>`).join('')}</select>
+        <select id="addsel" name="add-facility" aria-label="Add a facility"><option value="">Choose a facility…</option>${avail.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} — ${esc(f.city)}</option>`).join('')}</select>
       </div></th>`;
     }
     head += '</tr></thead>';
@@ -284,8 +283,8 @@
             <div class="nm">${esc(f.name)}</div>
             <div class="ct">${esc(f.city)} · ${esc(f.ownership)}</div>
             <div class="ctl">
-              <select data-i="${i}" name="mobile-compare-facility-${i}" class="swap">${optionsFor(id)}</select>
-              <button class="iconbtn rm" data-i="${i}" title="Remove">✕</button>
+              <select data-i="${i}" name="mobile-compare-facility-${i}" aria-label="Facility ${i+1}" class="swap">${optionsFor(id)}</select>
+              <button class="iconbtn rm" data-i="${i}" title="Remove" aria-label="Remove ${esc(f.name)}">✕</button>
             </div>
           </div>
         </div>
@@ -297,7 +296,7 @@
       html += `<div class="card maddcard">
         <div class="caption">Add a facility</div>
         <div style="font-family:var(--serif);color:var(--ink);font-size:1.05rem;">Compare another</div>
-        <select id="addselM" name="mobile-add-facility"><option value="">Choose a facility…</option>${avail.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} — ${esc(f.city)}</option>`).join('')}</select>
+        <select id="addselM" name="mobile-add-facility" aria-label="Add a facility"><option value="">Choose a facility…</option>${avail.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} — ${esc(f.city)}</option>`).join('')}</select>
       </div>`;
     }
     m.innerHTML = html;
