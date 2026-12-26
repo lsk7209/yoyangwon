@@ -463,6 +463,7 @@ def render_index(posts: list[dict]) -> str:
 <script type="application/ld+json">{json.dumps(item_list, ensure_ascii=False)}</script>
 <style>
   .blog-head {{ padding: 36px 0 8px; }}
+  .cats a {{ text-decoration:none; }}
   .cats {{ display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px; }}
   .hub-grid {{ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 4px; }}
   .hub-section {{ border-top:1px solid var(--line);padding-top:14px; }}
@@ -489,8 +490,8 @@ def render_index(posts: list[dict]) -> str:
   <div class="blog-head">
     <div class="eyebrow">Blog</div>
     <h1 style="margin:6px 0 8px;">Understand the data before you decide</h1>
-    <p class="lede">Plain-language explainers on CMS ratings, staffing, inspection records, payment questions, and care decisions. New guides publish every five hours.</p>
-    <div class="cats"><span class="chip on">All guides</span><span class="chip">Ratings</span><span class="chip">Staffing</span><span class="chip">Enforcement</span><span class="chip">Payment</span><span class="chip">Tours</span></div>
+    <p class="lede">Plain-language explainers on CMS ratings, staffing, inspection records, payment questions, and care decisions.</p>
+    <nav class="cats" aria-label="Jump to a guide category"><a class="chip on" href="#main">All guides</a><a class="chip" href="#hub-ratings">Ratings</a><a class="chip" href="#hub-staffing">Staffing</a><a class="chip" href="#hub-enforcement">Enforcement</a><a class="chip" href="#hub-payment">Payment</a><a class="chip" href="#hub-tour">Tours</a></nav>
   </div>
   <div class="hub-grid" aria-label="Guide categories">
     {hubs}

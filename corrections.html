@@ -62,9 +62,9 @@
   <div class="doc2">
     <div>
         <h2 style="font-size:1.25rem;margin-bottom:14px;">Report a correction</h2>
-      <form class="form" onsubmit="document.getElementById('ok').style.display='flex';return false;">
+      <form class="form" id="correction-form">
         <label>Facility name or CMS ID
-          <input id="facility-name" name="facility_name" type="text" placeholder="e.g. Maplewood Health &amp; Rehabilitation">
+          <input id="facility-name" name="facility_name" type="text" placeholder="Facility name or 6-character CMS ID">
         </label>
         <label>Page or data point
           <select id="correction-type" name="correction_type">
@@ -81,10 +81,8 @@
         <label>Your email (so we can follow up)
           <input id="contact-email" name="contact_email" type="email" placeholder="you@example.com">
         </label>
-        <button class="btn btn-primary" type="submit" style="justify-self:start;">Submit correction</button>
-        <div id="ok" style="display:none;align-items:center;gap:8px;color:var(--rate-5);font-weight:600;font-size:.9rem;">
-          ✓ Thanks — we’ll verify against CMS and reply within five business days.
-        </div>
+        <button class="btn btn-primary" type="submit" style="justify-self:start;">Write the email</button>
+        <p id="ok" role="status" style="font-size:.88rem;color:var(--text-2);margin:0;">This opens a draft in your email app. Nothing is sent until you send it. You can also write to <a href="mailto:editorial@caregos.com">editorial@caregos.com</a>.</p>
       </form>
 
       <div class="well" style="padding:16px 18px;margin-top:24px;font-size:.88rem;color:var(--text-2);">
@@ -94,13 +92,8 @@
 
     <aside>
       <h2 style="font-size:1.25rem;margin-bottom:8px;">Change log</h2>
-      <p class="caption" style="margin:0 0 6px;">Every correction we’ve made, most recent first.</p>
-      <div class="log">
-        <div class="log-item"><div class="d">2026-04-18</div><div class="what"><span class="fac">Cedar Ridge Nursing &amp; Rehab</span> — corrected bed count from 118 to 120 to match Provider Info.</div></div>
-        <div class="log-item"><div class="d">2026-03-29</div><div class="what"><span class="fac">Lincoln Park Health Center</span> — re-dated an F-880 citation after a CMS data revision.</div></div>
-        <div class="log-item"><div class="d">2026-03-11</div><div class="what"><span class="fac">Riverside Care Center</span> — added note that a 2024 fine was rescinded on appeal.</div></div>
-        <div class="log-item"><div class="d">2026-02-22</div><div class="what"><span class="fac">Oakhaven Skilled Nursing</span> — fixed ownership label (For-profit, not Non-profit).</div></div>
-      </div>
+      <p class="caption" style="margin:0 0 6px;">Corrections we make are listed here, most recent first.</p>
+      <p style="font-size:.92rem;color:var(--text-2);">No corrections have been logged yet.</p>
     </aside>
   </div>
 </main>
@@ -115,13 +108,26 @@
       <div class="stack" style="gap:8px;"><div class="foothead">Data</div>
         <a href="methodology.html">Methodology</a><a href="methodology.html#sources">Sources &amp; cadence</a><a href="corrections.html">Corrections</a></div>
       <div class="stack" style="gap:8px;"><div class="foothead">About</div>
-        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="methodology.html#team">Editorial team</a><a href="methodology.html#contact">Contact</a></div>
+        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="methodology.html#team">Editorial team</a><a href="contact.html">Contact</a></div>
     </div>
   </div>
   <hr style="border:0; border-top:1px solid #2c4d56; margin:28px 0 16px;">
-  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · CMS processing date: 2026-05-01 · <a href="corrections.html">Report a correction</a></p>
+  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · <a href="corrections.html">Report a correction</a></p>
 </div></footer>
 <script src="styles/nh.js"></script>
+<script>
+document.getElementById('correction-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const value = id => document.getElementById(id).value.trim();
+  const body = [
+    'Facility: ' + value('facility-name'),
+    'Data point: ' + value('correction-type'),
+    'Details: ' + value('correction-detail'),
+    'Reply to: ' + value('contact-email')
+  ].join('\n');
+  location.href = 'mailto:editorial@caregos.com?subject=' + encodeURIComponent('Caregos correction request') + '&body=' + encodeURIComponent(body);
+});
+</script>
 </body>
 </html>
 

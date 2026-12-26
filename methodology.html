@@ -80,7 +80,7 @@
         <h2>Data sources &amp; cadence</h2>
         <p class="lede">All facility data originates from the Centers for Medicare &amp; Medicaid Services (CMS). We do not generate our own ratings.</p>
         <table class="data" style="margin-top:14px;">
-          <thead><tr><th>Dataset</th><th>Powers</th><th class="num">Refresh</th></tr></thead>
+          <thead><tr><th>Dataset</th><th>Powers</th><th class="num">CMS refresh</th></tr></thead>
           <tbody>
             <tr><td>Care Compare — Provider Info</td><td>5-star ratings, beds, ownership</td><td class="num">Monthly</td></tr>
             <tr><td>Health Deficiencies</td><td>Inspection findings, F-tags, scope/severity</td><td class="num">Monthly</td></tr>
@@ -89,19 +89,19 @@
             <tr><td>Special Focus Facility list</td><td>SFF &amp; candidate flags</td><td class="num">Monthly</td></tr>
           </tbody>
         </table>
-        <p class="caption" style="margin-top:10px;">Every data block on the site shows the dataset’s “as of” date. When CMS revises historical data, we re-import in full rather than patch.</p>
+        <p class="caption" style="margin-top:10px;">Caregos imports this data manually, so it can be older than the latest CMS release. Every data block on the site shows the dataset’s “as of” date. When CMS revises historical data, we re-import in full rather than patch.</p>
       </section>
 
       <section id="derived">
         <h2>Derived signals</h2>
         <p>A few signals are computed by Caregos on top of raw CMS data. Each is labeled and linked to this section wherever it appears.</p>
-        <h3>Local percentile</h3>
-        <p>Ranks a facility’s overall star rating against all CMS-certified nursing homes in the same county.</p>
-        <div class="formula"><b>percentile</b> = share of same-county facilities with a lower or equal overall rating, ties resolved by health-inspection score.</div>
-        <h3>18-month trend</h3>
-        <p>A visual summary of the official overall rating across the last six published quarters. It is not a separate score and never overrides the current CMS rating.</p>
+        <h3>County standing</h3>
+        <p>Compares a facility’s overall star rating with all CMS-certified nursing homes in the same county.</p>
+        <div class="formula"><b>rated higher</b> = number of same-county facilities with a higher overall rating. Facilities with the same rating are tied.</div>
+        <h3>Missing values</h3>
+        <p>When CMS leaves a measure blank, we show “Not reported” and leave it out of rankings and medians.</p>
         <h3>Deficiency severity</h3>
-        <p>Aggregates findings using CMS’s own scope-and-severity grid (A–L). Actual-harm (G+) and immediate-jeopardy (J–L) findings are weighted most heavily and surfaced explicitly.</p>
+        <p>Counts every finding in CMS’s current release (last three inspection cycles) on CMS’s scope-and-severity grid (A–L). Findings at actual harm or immediate jeopardy (G–L) are counted separately: three or more is labeled “High”, one or two “Elevated”, none “Low”.</p>
         <div class="formula"><b>Note:</b> we never invent thresholds that imply a facility is “safe” or “dangerous.” Derived signals add context to CMS data — they don’t replace your judgment.</div>
       </section>
 
@@ -132,7 +132,7 @@
 
       <section id="contact">
         <h2>Contact</h2>
-        <p>Questions about the data or method? Reach the editorial team at <a href="mailto:editor@nh-data.example">editor@nh-data.example</a>. We are an independent project and do not sell facility placement or referral leads.</p>
+        <p>Questions about the data or method? Reach the editorial team at <a href="mailto:editorial@caregos.com">editorial@caregos.com</a>. We are an independent project and do not sell facility placement or referral leads.</p>
       </section>
     </div>
   </div>
@@ -149,11 +149,11 @@
         <a href="/blog/">Guides</a>
     <a href="methodology.html">Methodology</a><a href="methodology.html#sources">Sources &amp; cadence</a><a href="corrections.html">Corrections</a></div>
       <div class="stack" style="gap:8px;"><div class="foothead">About</div>
-        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="methodology.html#team">Editorial team</a><a href="methodology.html#contact">Contact</a></div>
+        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="methodology.html#team">Editorial team</a><a href="contact.html">Contact</a></div>
     </div>
   </div>
   <hr style="border:0; border-top:1px solid #2c4d56; margin:28px 0 16px;">
-  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · CMS processing date: 2026-05-01 · <a href="corrections.html">Report a correction</a></p>
+  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · <a href="corrections.html">Report a correction</a></p>
 </div></footer>
 <script src="styles/nh.js"></script>
 </body>

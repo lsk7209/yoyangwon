@@ -80,10 +80,10 @@
   </div>
 
   <div class="statstrip">
-    <div class="stat"><div class="n" id="statFacilities">0</div><div class="l">Certified facilities in county</div><div class="src">CMS · <span class="cms-date">2026-05-01</span></div></div>
-    <div class="stat"><div class="n" id="statDeficiencies">0</div><div class="l">Recent deficiencies shown</div><div class="src">CMS · <span class="cms-date">2026-05-01</span></div></div>
-    <div class="stat"><div class="n" id="statSevere">0</div><div class="l">Actual-harm or worse findings</div><div class="src">CMS · <span class="cms-date">2026-05-01</span></div></div>
-    <div class="stat"><div class="n" id="statFines">$0</div><div class="l">Federal fines in provider file</div><div class="src">CMS · <span class="cms-date">2026-05-01</span></div></div>
+    <div class="stat"><div class="n" id="statFacilities">0</div><div class="l">Certified facilities in county</div><div class="src">CMS · <span class="cms-date">2026-08-01</span></div></div>
+    <div class="stat"><div class="n" id="statDeficiencies">0</div><div class="l">Findings in CMS’s current release</div><div class="src">CMS · <span class="cms-date">2026-08-01</span></div></div>
+    <div class="stat"><div class="n" id="statSevere">0</div><div class="l">Actual-harm or worse findings</div><div class="src">CMS · <span class="cms-date">2026-08-01</span></div></div>
+    <div class="stat"><div class="n" id="statFines">$0</div><div class="l">Federal fines in provider file</div><div class="src">CMS · <span class="cms-date">2026-08-01</span></div></div>
   </div>
 
   <div class="enf-layout">
@@ -121,7 +121,7 @@
     <div>
       <div class="between" style="margin-bottom:16px;">
         <p class="caption" style="margin:0;" id="enfcount">Showing <b>5 facilities</b> · 6 findings, sorted by severity</p>
-        <span class="source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS Health Deficiencies dataset</b> · processing date <b class="cms-date">2026-05-01</b></span>
+        <span class="source"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS Health Deficiencies dataset</b> · processing date <b class="cms-date">2026-08-01</b></span>
       </div>
       <div id="feed"></div>
 
@@ -140,11 +140,11 @@
         <a href="/blog/">Guides</a>
     <a href="methodology.html">Methodology</a><a href="methodology.html#sources">Sources &amp; cadence</a><a href="corrections.html">Corrections</a></div>
       <div class="stack" style="gap:8px;"><div class="foothead">About</div>
-        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="methodology.html#team">Editorial team</a><a href="methodology.html#contact">Contact</a></div>
+        <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="methodology.html#team">Editorial team</a><a href="contact.html">Contact</a></div>
     </div>
   </div>
   <hr style="border:0; border-top:1px solid #2c4d56; margin:28px 0 16px;">
-  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · CMS processing date: 2026-05-01 · <a href="corrections.html">Report a correction</a></p>
+  <p class="byline" style="margin:0;">Maintained by the Caregos editorial team · CMS processing date: <span class="cms-date">2026-08-01</span> · <a href="corrections.html">Report a correction</a></p>
 </div></footer>
 
 <script src="styles/data.js"></script>
@@ -157,11 +157,11 @@
   const byId = id => FACILITIES.find(f=>f.id===id);
   const sourceDate = DATA_SOURCE?.processingDates?.[0] || 'source date unavailable';
   document.querySelectorAll('.cms-date').forEach(el => { el.textContent = sourceDate; });
-  const categoryFor = text => {
-    const value = String(text || '').toLowerCase();
+  const categoryFor = category => {
+    const value = String(category || '').toLowerCase();
     if(value.includes('abuse') || value.includes('neglect')) return 'abuse';
-    if(value.includes('infection') || value.includes('control')) return 'infection';
-    if(value.includes('food') || value.includes('kitchen') || value.includes('sanit') || value.includes('hazard')) return 'environment';
+    if(value.includes('infection')) return 'infection';
+    if(value.includes('environmental')) return 'environment';
     return 'quality';
   };
   const RECORDS = FACILITIES.flatMap(f => (DEFS[f.id] || []).map(d => ({
@@ -170,7 +170,7 @@
     ftag: d.ftag || 'F-000',
     harm: d.harm || 'Finding',
     sev: d.sev || 'info',
-    cat: categoryFor(d.text),
+    cat: categoryFor(d.category),
     scope: d.scope || 'Unspecified',
     survey: d.survey || 'Health inspection',
     fine: 0,
@@ -179,6 +179,8 @@
   const feed = document.getElementById('feed');
   const countEl = document.getElementById('enfcount');
   const state = { sev:'', cat:'', survey:'' };
+  const PER_FACILITY = 5;
+  const expanded = new Set();
   const fineTotal = FACILITIES.reduce((sum,f)=>sum + (Number(f.fines) || 0), 0);
   document.getElementById('statFacilities').textContent = FACILITIES.length;
   document.getElementById('statDeficiencies').textContent = RECORDS.length;
@@ -200,7 +202,7 @@
           ${r.fine>0?`<span class="fine">Fine: $${r.fine.toLocaleString()}</span>`:''}
         </div>
         <div class="tx">${esc(r.text)}</div>
-        <div class="source" style="margin-top:7px;"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS</b> · recorded <b>${r.date}</b></div>
+        <div class="source" style="margin-top:7px;"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.2v3M6 8.2h.01"/></svg> Source: <b>CMS</b> · recorded <b>${esc(r.date)}</b></div>
       </div>
     </div>`;
   }
@@ -215,7 +217,8 @@
     const fids = Object.keys(groups).sort((a,b)=>{
       const ma = Math.max(...groups[a].map(r=>sevRank[r.sev]));
       const mb = Math.max(...groups[b].map(r=>sevRank[r.sev]));
-      return mb-ma;
+      const high = fid => groups[fid].filter(r=>r.sev==='high').length;
+      return mb-ma || high(b)-high(a);
     });
     countEl.innerHTML = `Showing <b>${fids.length} ${fids.length===1?'facility':'facilities'}</b> · ${recs.length} ${recs.length===1?'finding':'findings'}, sorted by severity`;
     feed.innerHTML = fids.length ? fids.map(fid=>{
@@ -231,7 +234,8 @@
             ${f.sff?'<div style="margin-top:6px;"><span class="flag">⚠ Special Focus Facility</span></div>':''}
           </div>
         </div>
-        ${groups[fid].map(recordHTML).join('')}
+        ${groups[fid].slice().sort((a,b)=> sevRank[b.sev]-sevRank[a.sev] || b.date.localeCompare(a.date)).slice(0, expanded.has(fid) ? undefined : PER_FACILITY).map(recordHTML).join('')}
+        ${!expanded.has(fid) && groups[fid].length > PER_FACILITY ? `<button type="button" class="btn btn-ghost btn-sm showall" data-fid="${esc(fid)}">Show all ${groups[fid].length} findings</button>` : ''}
         <div class="foot">
           <a class="caption" href="facility.html?id=${encodeURIComponent(f.id)}">View full facility record →</a>
           <a class="caption" href="corrections.html">Report a correction</a>
@@ -239,6 +243,7 @@
       </div>`;
     }).join('') : `<div class="card" style="padding:36px;text-align:center;color:var(--text-2);">No records match these filters. <button class="chip" id="enfreset" style="margin-left:8px;">Reset filters</button></div>`;
     NH.enhance(feed);
+    feed.querySelectorAll('.showall').forEach(b=> b.onclick = ()=>{ expanded.add(b.dataset.fid); render(); });
     const rb = document.getElementById('enfreset');
     if(rb) rb.onclick = ()=>{ state.sev=state.cat=state.survey=''; syncChips(); render(); };
   }

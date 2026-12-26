@@ -46,13 +46,26 @@ def main() -> None:
     if metadata.get("facilityCount") != len(facilities):
         fail("facility count metadata mismatch")
 
-    required = {"id", "ccn", "name", "address", "overall", "health", "staffing", "qm", "rnHrs", "deficiencies"}
+    # rnHrs may be null: CMS leaves staffing blank for some facilities.
+    required = {"id", "ccn", "name", "address", "overall", "health", "staffing", "qm", "deficiencies"}
     for facility in facilities:
         missing = sorted(key for key in required if key not in facility or facility[key] in ("", None))
         if missing:
             fail(f"{facility.get('name', 'facility')} missing fields: {', '.join(missing)}")
         if facility["id"] not in defs:
             fail(f"{facility['name']} missing deficiency list")
+        findings = defs[facility["id"]]
+        if facility["deficiencies"] != len(findings):
+            fail(f"{facility['name']} deficiency count does not match its list")
+        if facility.get("sevHigh") != sum(1 for item in findings if item.get("sev") == "high"):
+            fail(f"{facility['name']} severe-finding count does not match its list")
+
+    raw_path = ROOT / "content" / "cms" / "health_deficiencies_sangamon_il.json"
+    if raw_path.exists():
+        raw = json.loads(raw_path.read_text(encoding="utf-8"))
+        for facility in facilities:
+            if facility["deficiencies"] != len(raw.get(facility["ccn"], [])):
+                fail(f"{facility['name']} shows fewer findings than the raw CMS file")
 
     js = DATA_JS.read_text(encoding="utf-8")
     for marker in ("window.DATA_SOURCE", "window.FACILITIES", "window.DEFS"):
